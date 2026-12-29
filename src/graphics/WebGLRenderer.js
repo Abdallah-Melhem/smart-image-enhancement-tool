@@ -60,6 +60,9 @@ export class WebGLRenderer {
 
     this.uScaleLocation = gl.getUniformLocation(this.program, 'u_scale');
     this.uImageLocation = gl.getUniformLocation(this.program, 'u_image');
+    this.uBrightnessLocation = gl.getUniformLocation(this.program, 'u_brightness');
+    this.uContrastLocation = gl.getUniformLocation(this.program, 'u_contrast');
+    this.uGrayscaleLocation = gl.getUniformLocation(this.program, 'u_grayscale');
 
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
@@ -104,10 +107,24 @@ export class WebGLRenderer {
     this.texture = null;
     this.imageWidth = 0;
     this.imageHeight = 0;
+    this.brightness = 0;
+    this.contrast = 0;
+    this.grayscale = false;
 
     // Match the container's dark background color (#121215)
     gl.clearColor(0.071, 0.071, 0.082, 1.0);
     this.resize();
+  }
+
+  getStatus() {
+    const gl = this.gl;
+    if (!gl || !this.program || !gl.isProgram(this.program)) {
+      return null;
+    }
+    return {
+      version: gl.getParameter(gl.VERSION),
+      programLinked: Boolean(gl.getProgramParameter(this.program, gl.LINK_STATUS)),
+    };
   }
 
   setImage(image) {
@@ -131,6 +148,13 @@ export class WebGLRenderer {
     this.imageWidth = image.naturalWidth || image.width;
     this.imageHeight = image.naturalHeight || image.height;
 
+    this.render();
+  }
+
+  setAdjustments({ brightness, contrast, grayscale }) {
+    this.brightness = brightness;
+    this.contrast = contrast;
+    this.grayscale = Boolean(grayscale);
     this.render();
   }
 
@@ -175,6 +199,9 @@ export class WebGLRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     gl.uniform1i(this.uImageLocation, 0);
     gl.uniform2f(this.uScaleLocation, scaleX, scaleY);
+    gl.uniform1f(this.uBrightnessLocation, this.brightness / 100);
+    gl.uniform1f(this.uContrastLocation, 1 + this.contrast / 100);
+    gl.uniform1i(this.uGrayscaleLocation, this.grayscale ? 1 : 0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.bindVertexArray(null);

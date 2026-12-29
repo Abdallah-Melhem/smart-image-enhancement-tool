@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { WebGLRenderer } from '../graphics/WebGLRenderer.js';
 
-function ImageCanvas({ selectedFile, error, onImageLoaded, onError }) {
+function ImageCanvas({
+  selectedFile,
+  adjustments,
+  error,
+  onImageLoaded,
+  onRendererReady,
+  onError,
+}) {
   const canvasRef = useRef(null);
   const rendererRef = useRef(null);
   const [hasImage, setHasImage] = useState(false);
@@ -16,6 +23,7 @@ function ImageCanvas({ selectedFile, error, onImageLoaded, onError }) {
     try {
       renderer = new WebGLRenderer(canvas);
       rendererRef.current = renderer;
+      onRendererReady(renderer.getStatus());
     } catch (err) {
       setInitError(err.message || 'Failed to initialize WebGL2.');
       return undefined;
@@ -43,7 +51,7 @@ function ImageCanvas({ selectedFile, error, onImageLoaded, onError }) {
       renderer.dispose();
       rendererRef.current = null;
     };
-  }, []);
+  }, [onRendererReady]);
 
   useEffect(() => {
     if (!selectedFile || !rendererRef.current) return undefined;
@@ -84,6 +92,11 @@ function ImageCanvas({ selectedFile, error, onImageLoaded, onError }) {
       URL.revokeObjectURL(objectUrl);
     };
   }, [selectedFile, onImageLoaded, onError]);
+
+  useEffect(() => {
+    if (!rendererRef.current) return;
+    rendererRef.current.setAdjustments(adjustments);
+  }, [adjustments]);
 
   const activeError = initError || error;
 
