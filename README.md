@@ -1,166 +1,124 @@
 # Smart Image Enhancement Tool
 
-> **Status:** Planning & Documentation Phase — Application development has **not** started yet.
+A browser-based image enhancement application demonstrating computer graphics and GPU-accelerated image processing using **React** and **native WebGL2** with custom **GLSL ES 3.00** shaders.
 
-A web-based image enhancement application built with React and native WebGL, designed for real-time image processing and GPU-accelerated graphics directly in the browser.
+**Live Demo:** https://smart-image-enhancement-tool.vercel.app/
+
+> **Project Status:** Essential scope complete and deployed (latest implementation commit: `16b7b9b`). Optional stretch features are not implemented.
 
 ---
 
-## 1. Project Overview
+## Features
 
-**Smart Image Enhancement Tool** is a Computer Graphics course project at **Middle East University (MEU)**. The application is planned to allow users to upload images, apply image enhancement techniques, adjust visual properties in real time, compare original and enhanced results side by side, and download the processed output.
+- Upload **JPG**, **JPEG**, and **PNG** images (with file-type validation).
+- Real-time image preview on an HTML5 `<canvas>` with aspect-ratio preservation and responsive resizing.
+- **Brightness** adjustment (`-100` to `100`, step `1`).
+- **Contrast** adjustment (`-100` to `100`, step `1`).
+- **Grayscale** conversion toggle (perceptual luminance weights).
+- **Gaussian Blur** (`0` to `10`, step `1`, 3×3 convolution kernel).
+- **Image Sharpening** (`0` to `10`, step `1`, 3×3 convolution kernel).
+- **Original vs. Enhanced** comparison toggle that preserves active adjustment values.
+- **Reset** button to restore all adjustments to their default values.
+- **Export Image** button to download the enhanced result as `enhanced-image.png` at the original image's native dimensions (even when viewing **Original**).
+- Fully client-side processing — images are never uploaded to a server.
 
-## 2. Project Objective
+### Not Implemented (Planned Optional Stretch Goals)
 
-Develop a functional, browser-based image enhancement tool that demonstrates core computer graphics and image-processing techniques through an interactive web application powered by **React** and **native WebGL**.
+The following optional features from the initial proposal are **not** implemented in this version: edge detection, histogram visualization, histogram equalization, image rotation/resizing, and undo/redo.
 
-## 3. Motivation and Purpose
+## Technology Stack
 
-Image processing is a foundational topic in computer graphics, bridging mathematical pixel operations with hardware-accelerated rendering. Many web tools either rely entirely on slow CPU loops or hide the graphics pipeline behind high-level libraries. By building directly on top of **native WebGL APIs** and custom **GLSL shaders**, this project aims to:
+- **React** — UI components and state management
+- **JavaScript** — application logic and WebGL2 integration
+- **Vite** — development server and production bundler
+- **Native WebGL2** — GPU-based rendering pipeline and texture management
+- **GLSL ES 3.00** — vertex and fragment shaders
+- **HTML5** — document structure and `<canvas>` surface
+- **CSS3** — minimalist dark-theme styling and responsive layout
 
-- Provide a clear, hands-on demonstration of how the GPU rendering pipeline processes 2D image data.
-- Achieve responsive, real-time visual feedback when adjusting image enhancement parameters.
-- Offer an approachable academic and portfolio project illustrating the integration of modern frontend architecture (React) with low-level web graphics programming (WebGL/GLSL).
+## Computer Graphics Concepts Demonstrated
 
-## 4. Planned Features
+- **WebGL2 Rendering Pipeline:** Creating a WebGL2 context, compiling and linking vertex and fragment shaders, configuring a Vertex Array Object (VAO) and vertex buffers for a full-screen quad (two triangles), updating uniforms, and executing draw calls.
+- **GPU Texture Creation and Sampling:** Uploading decoded image data to GPU memory as a `TEXTURE_2D` (with `CLAMP_TO_EDGE`, `LINEAR` filtering, and `UNPACK_FLIP_Y_WEBGL`) and sampling it in the fragment shader via interpolated `UV` coordinates.
+- **Vertex and Fragment Shaders:** Positioning and scaling the quad in `image.vert.glsl` to preserve aspect ratio without distorting the image, and computing per-pixel color output in parallel in `image.frag.glsl`.
+- **GLSL Uniforms:** Passing real-time adjustment parameters (`u_brightness`, `u_contrast`, `u_grayscale`, `u_blur`, `u_sharpen`), `u_scale`, and `u_texelSize` from React state to the shader program without re-uploading the source texture.
+- **Brightness & Contrast Transformations:** Linear luminance offset (`color + u_brightness`) followed by midpoint scaling (`(rgb - 0.5) * u_contrast + 0.5`) and clamping to `[0.0, 1.0]`.
+- **Grayscale Conversion:** Perceptual luminance weighting using `dot(rgb, vec3(0.299, 0.587, 0.114))`.
+- **Gaussian Convolution:** Single-pass 3×3 weighted kernel (`[1, 2, 1, 2, 4, 2, 1, 2, 1] / 16.0`) with offsets scaled by `u_texelSize * u_blur`.
+- **Sharpening Convolution:** Single-pass 3×3 sharpening kernel (`[0, -1, 0, -1, 5, -1, 0, -1, 0]`) blended proportionally with the original sample based on `u_sharpen`.
+- **Real-Time GPU Image Processing:** All pixel and neighborhood operations execute on the GPU inside the fragment shader, avoiding CPU pixel loops and external image-processing libraries.
 
-> **Note:** None of the features below have been implemented yet. This list defines the planned scope of the project.
+## Installation and Running Locally
 
-### Essential Features
-
-- Image upload (JPG, JPEG, PNG)
-- Image preview
-- Brightness adjustment
-- Contrast adjustment
-- Grayscale conversion
-- Image sharpening
-- Gaussian blur
-- Real-time processing
-- Original versus enhanced image comparison
-- Reset modifications
-- Download enhanced image
-
-### Optional Features (Stretch Goals)
-
-- Edge detection
-- Histogram visualization
-- Histogram equalization
-- Image rotation and resizing
-- Undo and redo
-
-## 5. Confirmed Technology Stack
-
-| Technology | Planned Role |
-| :--- | :--- |
-| **React** | Frontend interface, state management, and UI component architecture |
-| **JavaScript** | Application logic, event handling, and WebGL integration |
-| **WebGL** | Native GPU-based rendering and hardware-accelerated image processing |
-| **GLSL** | Custom vertex and fragment shaders for image operations |
-| **HTML5** | Application structure and `<canvas>` host element |
-| **CSS3** | Styling, layout, and responsive user interface |
-| **Vite** | Development server and production build tooling |
-
-### Architectural Decision
-
-This project intentionally uses **native WebGL APIs** rather than relying on a high-level graphics framework. Working directly with WebGL ensures the implementation clearly demonstrates fundamental graphics programming concepts, including texture uploads, shader compilation, rendering pipeline management, and framebuffer operations.
-
-## 6. Computer Graphics Concepts Demonstrated
-
-While 3D graphics often center on modeling and lighting, 2D image processing exercises many of the same core GPU pipeline stages without requiring 3D geometry or illumination models. This project is designed to demonstrate:
-
-- **Texture Mapping:** Uploading uploaded 2D image data to GPU memory as a WebGL texture and sampling it across a full-screen quad using normalized texture coordinates (`UV` coordinates).
-- **Vertex and Fragment Shaders:** Using a minimal vertex shader to position the rendering quad and pass texture coordinates, paired with custom GLSL fragment shaders to compute output pixel colors in parallel.
-- **GPU-Based Image Processing:** Executing per-pixel and neighborhood convolution operations directly on the GPU rather than sequentially on the CPU.
-- **Rendering Pipeline:** Managing the end-to-end WebGL pipeline, including context creation, buffer setup, shader compilation and program linking, attribute binding, uniform updates, and draw calls.
-- **Pixel Manipulation:** Applying mathematical adjustments (such as brightness offset, contrast scaling, and luminance-based grayscale conversion) directly to sampled RGBA texels.
-- **Image Transformations:** Using spatial operations and convolution kernels (e.g., Gaussian blur and sharpening filters) and, optionally, geometric coordinate transformations such as rotation and resizing.
-- **Framebuffer Operations:** Using offscreen Framebuffer Objects (FBOs) and render-to-texture workflows to support multi-pass effects (such as chained adjustments, separable blur passes, or exporting final processed frames).
-- **User Interaction with Graphics Controls:** Connecting React UI controls (sliders, toggles, buttons) to WebGL shader `uniform` variables so parameter changes trigger real-time re-rendering.
-
-## 7. Proposed Application Workflow
-
-```text
-Upload Image (JPG / JPEG / PNG)
-            │
-            ▼
-Load Image & Upload to GPU as WebGL Texture
-            │
-            ▼
-User Adjusts Controls in React UI
-(Brightness, Contrast, Grayscale, Sharpen, Blur, etc.)
-            │
-            ▼
-Update GLSL Shader Uniforms & Run WebGL Pipeline
-(Single-pass or Multi-pass via Framebuffers)
-            │
-            ▼
-Render Result to <canvas> in Real Time
-            │
-            ├──► Compare Original vs. Enhanced
-            ├──► Reset Modifications
-            └──► Download Enhanced Image
+```bash
+git clone https://github.com/Abdallah-Melhem/smart-image-enhancement-tool.git
+cd smart-image-enhancement-tool
+npm install
+npm run dev
 ```
 
-## 8. Planned Project Structure
+Vite will print a local development URL in the terminal (typically `http://localhost:5173/`). Open that URL in a modern browser with WebGL2 support.
 
-### Current Repository Structure (Documentation Phase)
+To create a production build:
 
-```text
-smart-image-enhancement-tool/
-├── README.md
-├── docs/
-│   └── Project_Overview.pdf
-└── .gitignore
+```bash
+npm run build
 ```
 
-### Target Application Structure (Planned for Implementation)
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Usage
+
+1. Click **Open Image** and select a JPG, JPEG, or PNG file.
+2. Adjust **Brightness**, **Contrast**, **Gaussian Blur**, **Sharpening**, and **Grayscale** in the right-hand **Adjustments** panel. Changes update in real time on the GPU.
+3. Use the **Original / Enhanced** toggle above the canvas to compare the untouched image against your edits without changing slider values.
+4. Click **Reset** to restore all adjustments to their default values (`0` / `Off`).
+5. Click **Export Image** to download the current enhanced result as `enhanced-image.png` at the original image resolution.
+
+## Project Structure
 
 ```text
 smart-image-enhancement-tool/
 ├── docs/
-│   └── Project_Overview.pdf
-├── public/
+│   ├── Project_Overview.pdf      # Initial project proposal (pre-implementation)
+│   └── Final_Project_Report.md   # Final implementation report
 ├── src/
-│   ├── components/       # Upload, preview, comparison, and control panel UI
-│   ├── graphics/         # Native WebGL context, textures, buffers, and FBO helpers
-│   ├── shaders/          # GLSL vertex and fragment shader sources
-│   ├── hooks/            # React hooks integrating UI state with WebGL rendering
-│   ├── utils/            # Image loading, validation, and export helpers
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
+│   ├── components/
+│   │   ├── ControlsPanel.jsx     # Adjustment sliders, grayscale toggle, reset, metadata
+│   │   ├── Header.jsx            # App title, Open Image, and Export Image buttons
+│   │   └── ImageCanvas.jsx       # WebGL2 canvas host, resize observer, comparison bar
+│   ├── graphics/
+│   │   └── WebGLRenderer.js      # Native WebGL2 pipeline, textures, uniforms, PNG export
+│   ├── shaders/
+│   │   ├── image.vert.glsl       # GLSL ES 3.00 vertex shader (quad & aspect scaling)
+│   │   └── image.frag.glsl       # GLSL ES 3.00 fragment shader (all image filters)
+│   ├── App.jsx                   # Top-level state and file/export handlers
+│   ├── index.css                 # Minimalist dark theme and responsive layout
+│   └── main.jsx                  # React entry point
 ├── index.html
 ├── package.json
+├── package-lock.json
 ├── vite.config.js
 ├── .gitignore
 └── README.md
 ```
 
-*This target structure may be refined once application scaffolding begins.*
+## Documentation
 
-## 9. Installation and Execution
+- [docs/Project_Overview.pdf](docs/Project_Overview.pdf) — Original pre-implementation project proposal (kept as a historical record of the initial plan and scope).
+- [docs/Final_Project_Report.md](docs/Final_Project_Report.md) — Final report documenting the implemented architecture, shaders, verification, limitations, and deployment.
 
-> **To be completed once the React + Vite application is initialized.**
+## Known Limitations
 
-At the current stage, this repository contains only project documentation and configuration. No application code, `package.json`, or build scripts have been created yet.
+- The highest **Gaussian Blur** setting (`10`) uses a single-pass 3×3 kernel with scaled sample offsets, which can produce slight ghosting/aliasing on very thin, high-contrast lines.
+- During automated browser QA, export download events (`enhanced-image.png`) were verified, though direct pixel-level inspection of the downloaded PNG file on disk was not performed inside the sandboxed browser runner.
+- No `LICENSE` file has been selected yet (TBD).
 
-## 10. Development Roadmap
-
-1. **Phase 1 — Planning & Documentation (Current):** Establish the GitHub repository, `.gitignore`, `README.md`, and `docs/Project_Overview.pdf`.
-2. **Phase 2 — Project Setup:** Initialize the React + Vite workspace and configure the `<canvas>` container and basic layout.
-3. **Phase 3 — Core WebGL Pipeline:** Implement native WebGL context initialization, shader compilation, texture loading, and a basic pass-through renderer for image upload and preview.
-4. **Phase 4 — Essential Image Enhancements:** Develop GLSL fragment shaders for brightness, contrast, grayscale conversion, sharpening, and Gaussian blur (including framebuffer-based multi-pass rendering as needed).
-5. **Phase 5 — Interactive UI & Export:** Add real-time parameter controls, original vs. enhanced image comparison, reset functionality, and enhanced image download.
-6. **Phase 6 — Optional Features & Refinement:** Explore stretch goals (edge detection, histogram visualization/equalization, rotation/resizing, undo/redo) and refine UI responsiveness and visual polish.
-7. **Phase 7 — Testing & Final Submission:** Test across supported browsers and image formats, finalize documentation, and prepare the project for course evaluation.
-
-## 11. Project Status
-
-- **Current Phase:** Repository initialization and documentation only.
-- **Implementation Progress:** Not started.
-- **License:** TBD (pending confirmation).
-
-## 12. Academic Project Information
+## Academic Information
 
 | Field | Detail |
 | :--- | :--- |
@@ -171,7 +129,3 @@ At the current stage, this repository contains only project documentation and co
 | **Team Members** | TBD |
 | **Instructor** | TBD |
 | **Submission Date** | TBD |
-
----
-
-*Additional technical documentation is available in [docs/Project_Overview.pdf](docs/Project_Overview.pdf).*
