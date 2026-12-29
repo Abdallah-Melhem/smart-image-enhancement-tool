@@ -10,7 +10,9 @@ function ControlsPanel({
   const isModified =
     adjustments.brightness !== 0 ||
     adjustments.contrast !== 0 ||
-    adjustments.grayscale;
+    adjustments.grayscale ||
+    adjustments.blur !== 0 ||
+    adjustments.sharpen !== 0;
 
   return (
     <aside className="controls-panel" aria-label="Image adjustments">
@@ -57,6 +59,50 @@ function ControlsPanel({
             disabled={!hasImage}
             onChange={(e) =>
               onAdjustmentChange('contrast', Number(e.target.value))
+            }
+          />
+        </div>
+
+        <div className="control-group">
+          <div className="control-header">
+            <label htmlFor="blur-slider" className="control-label">
+              Gaussian Blur
+            </label>
+            <span className="control-value">{adjustments.blur}</span>
+          </div>
+          <input
+            id="blur-slider"
+            type="range"
+            className="slider"
+            min="0"
+            max="10"
+            step="1"
+            value={adjustments.blur}
+            disabled={!hasImage}
+            onChange={(e) =>
+              onAdjustmentChange('blur', Number(e.target.value))
+            }
+          />
+        </div>
+
+        <div className="control-group">
+          <div className="control-header">
+            <label htmlFor="sharpen-slider" className="control-label">
+              Sharpening
+            </label>
+            <span className="control-value">{adjustments.sharpen}</span>
+          </div>
+          <input
+            id="sharpen-slider"
+            type="range"
+            className="slider"
+            min="0"
+            max="10"
+            step="1"
+            value={adjustments.sharpen}
+            disabled={!hasImage}
+            onChange={(e) =>
+              onAdjustmentChange('sharpen', Number(e.target.value))
             }
           />
         </div>

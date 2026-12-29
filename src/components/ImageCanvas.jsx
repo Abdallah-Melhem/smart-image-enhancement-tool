@@ -4,6 +4,9 @@ import { WebGLRenderer } from '../graphics/WebGLRenderer.js';
 function ImageCanvas({
   selectedFile,
   adjustments,
+  showOriginal,
+  onViewChange,
+  exportHandlerRef,
   error,
   onImageLoaded,
   onRendererReady,
@@ -23,6 +26,9 @@ function ImageCanvas({
     try {
       renderer = new WebGLRenderer(canvas);
       rendererRef.current = renderer;
+      if (exportHandlerRef) {
+        exportHandlerRef.current = () => renderer.exportImage();
+      }
       onRendererReady(renderer.getStatus());
     } catch (err) {
       setInitError(err.message || 'Failed to initialize WebGL2.');
@@ -47,11 +53,14 @@ function ImageCanvas({
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
       }
+      if (exportHandlerRef) {
+        exportHandlerRef.current = null;
+      }
       observer.disconnect();
       renderer.dispose();
       rendererRef.current = null;
     };
-  }, [onRendererReady]);
+  }, [exportHandlerRef, onRendererReady]);
 
   useEffect(() => {
     if (!selectedFile || !rendererRef.current) return undefined;
@@ -98,10 +107,40 @@ function ImageCanvas({
     rendererRef.current.setAdjustments(adjustments);
   }, [adjustments]);
 
+  useEffect(() => {
+    if (!rendererRef.current) return;
+    rendererRef.current.setShowOriginal(showOriginal);
+  }, [showOriginal]);
+
   const activeError = initError || error;
 
   return (
     <section className="preview-area" aria-label="Image preview workspace">
+      <div className="preview-toolbar">
+        <span className="toolbar-label">Compare</span>
+        <div className="view-toggle" role="group" aria-label="Image comparison view">
+          <button
+            type="button"
+            id="view-original-btn"
+            className={`view-btn${showOriginal ? ' active' : ''}`}
+            disabled={!hasImage}
+            aria-pressed={showOriginal}
+            onClick={() => onViewChange(true)}
+          >
+            Original
+          </button>
+          <button
+            type="button"
+            id="view-enhanced-btn"
+            className={`view-btn${!showOriginal ? ' active' : ''}`}
+            disabled={!hasImage}
+            aria-pressed={!showOriginal}
+            onClick={() => onViewChange(false)}
+          >
+            Enhanced
+          </button>
+        </div>
+      </div>
       <div className="canvas-container">
         <canvas
           ref={canvasRef}

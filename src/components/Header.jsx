@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-function Header({ onImageSelect }) {
+function Header({ onImageSelect, onExport, canExport, isExporting }) {
   const fileInputRef = useRef(null);
 
   const handleFileChange = (event) => {
@@ -22,6 +22,14 @@ function Header({ onImageSelect }) {
           onChange={handleFileChange}
           hidden
         />
+        <button
+          type="button"
+          className="btn-header-secondary"
+          disabled={!canExport || isExporting}
+          onClick={onExport}
+        >
+          {isExporting ? 'Exporting...' : 'Export Image'}
+        </button>
         <button
           type="button"
           className="btn-primary"

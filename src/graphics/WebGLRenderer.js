@@ -60,9 +60,12 @@ export class WebGLRenderer {
 
     this.uScaleLocation = gl.getUniformLocation(this.program, 'u_scale');
     this.uImageLocation = gl.getUniformLocation(this.program, 'u_image');
+    this.uTexelSizeLocation = gl.getUniformLocation(this.program, 'u_texelSize');
     this.uBrightnessLocation = gl.getUniformLocation(this.program, 'u_brightness');
     this.uContrastLocation = gl.getUniformLocation(this.program, 'u_contrast');
     this.uGrayscaleLocation = gl.getUniformLocation(this.program, 'u_grayscale');
+    this.uBlurLocation = gl.getUniformLocation(this.program, 'u_blur');
+    this.uSharpenLocation = gl.getUniformLocation(this.program, 'u_sharpen');
 
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
@@ -110,6 +113,9 @@ export class WebGLRenderer {
     this.brightness = 0;
     this.contrast = 0;
     this.grayscale = false;
+    this.blur = 0;
+    this.sharpen = 0;
+    this.showOriginal = false;
 
     // Match the container's dark background color (#121215)
     gl.clearColor(0.071, 0.071, 0.082, 1.0);
@@ -151,10 +157,17 @@ export class WebGLRenderer {
     this.render();
   }
 
-  setAdjustments({ brightness, contrast, grayscale }) {
+  setAdjustments({ brightness, contrast, grayscale, blur, sharpen }) {
     this.brightness = brightness;
     this.contrast = contrast;
     this.grayscale = Boolean(grayscale);
+    this.blur = blur;
+    this.sharpen = sharpen;
+    this.render();
+  }
+
+  setShowOriginal(showOriginal) {
+    this.showOriginal = Boolean(showOriginal);
     this.render();
   }
 
@@ -197,14 +210,58 @@ export class WebGLRenderer {
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    const brightness = this.showOriginal ? 0 : this.brightness / 100;
+    const contrast = this.showOriginal ? 1 : 1 + this.contrast / 100;
+    const grayscale = this.showOriginal ? 0 : (this.grayscale ? 1 : 0);
+    const blur = this.showOriginal ? 0 : this.blur;
+    const sharpen = this.showOriginal ? 0 : this.sharpen / 10;
+
     gl.uniform1i(this.uImageLocation, 0);
     gl.uniform2f(this.uScaleLocation, scaleX, scaleY);
-    gl.uniform1f(this.uBrightnessLocation, this.brightness / 100);
-    gl.uniform1f(this.uContrastLocation, 1 + this.contrast / 100);
-    gl.uniform1i(this.uGrayscaleLocation, this.grayscale ? 1 : 0);
+    gl.uniform2f(this.uTexelSizeLocation, 1 / this.imageWidth, 1 / this.imageHeight);
+    gl.uniform1f(this.uBrightnessLocation, brightness);
+    gl.uniform1f(this.uContrastLocation, contrast);
+    gl.uniform1i(this.uGrayscaleLocation, grayscale);
+    gl.uniform1f(this.uBlurLocation, blur);
+    gl.uniform1f(this.uSharpenLocation, sharpen);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.bindVertexArray(null);
+  }
+
+  exportImage() {
+    if (!this.texture || this.imageWidth === 0 || this.imageHeight === 0) {
+      return Promise.reject(new Error('No image loaded to export.'));
+    }
+
+    const gl = this.gl;
+    const prevWidth = this.canvas.width;
+    const prevHeight = this.canvas.height;
+    const prevShowOriginal = this.showOriginal;
+
+    this.canvas.width = this.imageWidth;
+    this.canvas.height = this.imageHeight;
+    gl.viewport(0, 0, this.imageWidth, this.imageHeight);
+    this.showOriginal = false;
+    this.render();
+
+    return new Promise((resolve, reject) => {
+      try {
+        this.canvas.toBlob((blob) => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error('Failed to create PNG image from canvas.'));
+          }
+        }, 'image/png');
+      } finally {
+        this.canvas.width = prevWidth;
+        this.canvas.height = prevHeight;
+        gl.viewport(0, 0, prevWidth, prevHeight);
+        this.showOriginal = prevShowOriginal;
+        this.render();
+      }
+    });
   }
 
   dispose() {
