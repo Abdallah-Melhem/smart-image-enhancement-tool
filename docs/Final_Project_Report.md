@@ -6,11 +6,10 @@
 | **Course** | Computer Graphics |
 | **University** | Middle East University (MEU) |
 | **Category** | Image Processing |
-| **Team Members** | TBD |
-| **Instructor** | TBD |
-| **Submission Date** | TBD |
-| **Repository** | https://github.com/Abdallah-Melhem/smart-image-enhancement-tool |
-| **Live Deployment** | https://smart-image-enhancement-tool.vercel.app/ |
+| **Team Members** | Abdullah Melhem, Abdulrahman Rateb Saeed, Ahmad Osama Ibrahim |
+| **Instructor** | Dr. Yazan Al Khassawneh |
+| **Repository** | [https://github.com/Abdallah-Melhem/smart-image-enhancement-tool](https://github.com/Abdallah-Melhem/smart-image-enhancement-tool) |
+| **Live Deployment** | [https://smart-image-enhancement-tool.vercel.app/](https://smart-image-enhancement-tool.vercel.app/) |
 | **Latest Implementation Commit** | `16b7b9b` |
 
 > **Note:** The original pre-implementation proposal is preserved separately in [Project_Overview.pdf](Project_Overview.pdf). This report documents the actual completed and deployed application.
@@ -127,8 +126,8 @@ Manual and automated browser QA passes were performed against the running Vite a
 
 The production application is deployed on Vercel:
 
-- **Live URL:** https://smart-image-enhancement-tool.vercel.app/
-- **Source Repository:** https://github.com/Abdallah-Melhem/smart-image-enhancement-tool
+- **Live URL:** [https://smart-image-enhancement-tool.vercel.app/](https://smart-image-enhancement-tool.vercel.app/)
+- **Source Repository:** [https://github.com/Abdallah-Melhem/smart-image-enhancement-tool](https://github.com/Abdallah-Melhem/smart-image-enhancement-tool)
 
 ## 11. Conclusion
 

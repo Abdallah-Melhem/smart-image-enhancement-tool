@@ -126,6 +126,5 @@ smart-image-enhancement-tool/
 | **Course** | Computer Graphics |
 | **University** | Middle East University (MEU) |
 | **Category** | Image Processing |
-| **Team Members** | TBD |
-| **Instructor** | TBD |
-| **Submission Date** | TBD |
+| **Team Members** | Abdullah Melhem, Abdulrahman Rateb Saeed, Ahmad Osama Ibrahim |
+| **Instructor** | Dr. Yazan Al Khassawneh |
